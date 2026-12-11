@@ -1,4 +1,4 @@
-//# quantamath.cc: python module for Quantum<Vector<Double> > global math.
+//# quantamath.cc: python module for Quantum<Vector<double> > global math.
 //# Copyright (C) 2007
 //# Australia Telescope National Facility, AUSTRALIA
 //#
@@ -39,14 +39,14 @@ namespace casacore {
 
     dict constants() {
       dict d;
-      const uInt N = 20;
-      static String types[N] = {
+      constexpr unsigned N = 20;
+      static std::string types[N] = {
 	"pi", "ee", "c", "G", "h", "HI", "R", "NA", "e", "mp",
 	"mp_me", "mu0", "epsilon0", "k", "F", "me", "re", "a0",
 	"R0", "k2"
       };
       static Quantity res[N] = {
-	Quantity(C::pi,""), Quantity(C::e,""),
+	Quantity(M_PI,""), Quantity(M_E,""),
 #if CASACORE_MAJOR_VERSION>2 || (CASACORE_MAJOR_VERSION==2 && \
                  (CASACORE_MINOR_VERSION>4 || (CASACORE_MINOR_VERSION==4 \
                          && CASACORE_PATCH_VERSION>0)))
@@ -65,10 +65,10 @@ namespace casacore {
       return d;
     }
 
-    dict unitMap(map<String, UnitName> mymap) {
+    dict unitMap(map<std::string, UnitName> mymap) {
       dict d;
 
-      for (map<String, UnitName>::iterator i=mymap.begin();
+      for (map<std::string, UnitName>::iterator i=mymap.begin();
        i != mymap.end(); ++i) {
         list unitdesc;
         ostringstream oss;
@@ -94,22 +94,22 @@ namespace casacore {
     }
 
     dict units() {
-      map<String, UnitName> mapSI = UnitMap::giveSI();
-      map<String, UnitName> mapDef = UnitMap::giveDef();
-      map<String, UnitName> mapCust = UnitMap::giveCust();
+      map<std::string, UnitName> mapSI = UnitMap::giveSI();
+      map<std::string, UnitName> mapDef = UnitMap::giveDef();
+      map<std::string, UnitName> mapCust = UnitMap::giveCust();
       mapSI.insert(mapDef.begin(), mapDef.end());
       mapSI.insert(mapCust.begin(), mapCust.end());
       return unitMap(mapSI);
     }
 
     dict prefixes() {
-      map<String, UnitName> mapPref = UnitMap::givePref();
+      map<std::string, UnitName> mapPref = UnitMap::givePref();
       return unitMap(mapPref);
     }
 
 
-    typedef Quantum<Vector<Double> > QProxy; 
-    typedef Vector<Double> VD; 
+    typedef Quantum<Vector<double> > QProxy;
+    typedef Vector<double> VD;
     void quantamath()
     {
       // misc
@@ -117,25 +117,25 @@ namespace casacore {
       def ("units", &units);
       def ("prefixes", &prefixes);
 
-      // Quantum<Vector<Double> > functions
+      // Quantum<Vector<double> > functions
 
-      def ("nearabs", (Bool ( * )( const QProxy&, const QProxy&,
-				   Double ) )(&nearAbs));
-      def ("nearabs", (Bool ( * )( const VD&, const QProxy&,
-				   Double ) )(&nearAbs));
-      def ("nearabs", (Bool ( * )( const QProxy&, const VD&,
-				   Double ) )(&nearAbs));
+      def ("nearabs", (bool ( * )( const QProxy&, const QProxy&,
+				   double ) )(&nearAbs));
+      def ("nearabs", (bool ( * )( const VD&, const QProxy&,
+				   double ) )(&nearAbs));
+      def ("nearabs", (bool ( * )( const QProxy&, const VD&,
+				   double ) )(&nearAbs));
 
-      def ("near", (Bool ( * )( const QProxy&, const QProxy&,
-				Double ) )(&near));
-      def ("near", (Bool ( * )( const VD&, const QProxy&,
-				Double ) )(&near));
-      def ("near", (Bool ( * )( const QProxy&, const VD&,
-				Double ) )(&near));
+      def ("near", (bool ( * )( const QProxy&, const QProxy&,
+				double ) )(&near));
+      def ("near", (bool ( * )( const VD&, const QProxy&,
+				double ) )(&near));
+      def ("near", (bool ( * )( const QProxy&, const VD&,
+				double ) )(&near));
       
       def ("abs", (QProxy ( * )( const QProxy&) )(&abs));
-      def ("pow", (QProxy ( * )( const QProxy&, Int) )(&pow));
-      def ("root", (QProxy ( * )( const QProxy&, Int) )(&root));
+      def ("pow", (QProxy ( * )( const QProxy&, int) )(&pow));
+      def ("root", (QProxy ( * )( const QProxy&, int) )(&root));
       def ("sqrt", (QProxy ( * )( const QProxy&) )(&sqrt));
       def ("ceil", (QProxy ( * )( const QProxy&) )(&ceil));
       def ("floor", (QProxy ( * )( const QProxy&) )(&floor));
@@ -157,25 +157,25 @@ namespace casacore {
 
       // Quantity functions
 
-      def ("nearabs", (Bool ( * )( const Quantity&, 
+      def ("nearabs", (bool ( * )( const Quantity&,
 				   const Quantity&) )(&nearAbs));
-      def ("nearabs", (Bool ( * )( const Quantity&, const Quantity&,
-				   Double ) )(&nearAbs));
-      def ("nearabs", (Bool ( * )( const Double&, const Quantity&,
-				   Double ) )(&nearAbs));
-      def ("nearabs", (Bool ( * )( const Quantity&, const Double&,
-				   Double ) )(&nearAbs));
-      def ("near", (Bool ( * )( const Quantity&, const Quantity&) )(&near));
+      def ("nearabs", (bool ( * )( const Quantity&, const Quantity&,
+				   double ) )(&nearAbs));
+      def ("nearabs", (bool ( * )( const double&, const Quantity&,
+				   double ) )(&nearAbs));
+      def ("nearabs", (bool ( * )( const Quantity&, const double&,
+				   double ) )(&nearAbs));
+      def ("near", (bool ( * )( const Quantity&, const Quantity&) )(&near));
       
-      def ("near", (Bool ( * )( const Quantity&, const Quantity&,
-				Double ) )(&near));
-      def ("near", (Bool ( * )( const Double&, const Quantity&,
-				Double ) )(&near));
-      def ("near", (Bool ( * )( const Quantity&, const Double&,
-				Double ) )(&near));
+      def ("near", (bool ( * )( const Quantity&, const Quantity&,
+				double ) )(&near));
+      def ("near", (bool ( * )( const double&, const Quantity&,
+				double ) )(&near));
+      def ("near", (bool ( * )( const Quantity&, const double&,
+				double ) )(&near));
       def ("abs", (Quantity ( * )( const Quantity&) )(&abs));      
-      def ("pow", (Quantity ( * )( const Quantity&, Int) )(&pow));
-      def ("root", (Quantity ( * )( const Quantity&, Int) )(&root));
+      def ("pow", (Quantity ( * )( const Quantity&, int) )(&pow));
+      def ("root", (Quantity ( * )( const Quantity&, int) )(&root));
       def ("sqrt", (Quantity ( * )( const Quantity&) )(&sqrt));
       def ("ceil", (Quantity ( * )( const Quantity&) )(&ceil));
       def ("floor", (Quantity ( * )( const Quantity&) )(&floor));
@@ -189,8 +189,8 @@ namespace casacore {
       def ("atan2", (Quantity ( * )( const Quantity&, 
 				     const Quantity&) )(&atan2));
       def ("atan2", (Quantity ( * )( const Quantity&, 
-				     const Double&) )(&atan2));
-      def ("atan2", (Quantity ( * )( const Double&, 
+				     const double&) )(&atan2));
+      def ("atan2", (Quantity ( * )( const double&,
 				     const Quantity&) )(&atan2));
       
       def ("log", (Quantity ( * )( const Quantity&) )(&log));

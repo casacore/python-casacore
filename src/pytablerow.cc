@@ -39,7 +39,7 @@ namespace casacore { namespace python {
   void pytablerow()
   {
     class_<TableRowProxy> ("TableRow",
-	    init<TableProxy, Vector<String>, Bool>())
+	    init<TableProxy, Vector<std::string>, bool>())
 
       .def ("_iswritable", &TableRowProxy::isWritable)
       .def ("_get", &TableRowProxy::get,

@@ -7,6 +7,7 @@
 #include <boost/python.hpp>
 #include <boost/python/args.hpp>
 
+#include <casacore/casa/BasicSL/String.h>
 #include <casacore/casa/Containers/RecordInterface.h>
 #include <casacore/ms/MeasurementSets/MeasurementSet.h>
 #include <casacore/tables/Tables/SetupNewTab.h>
@@ -28,7 +29,7 @@ namespace casacore {
     if(!complete) {
 
         // Remove the CATEGORY keyword from the FLAG_CATEGORY column
-        // This empty Vector<String> gets converted to a python dictionary as
+        // This empty Vector<std::string> gets converted to a python dictionary as
         // 'FLAG_CATEGORY' : {
         //     ...
         //     keywords': {'CATEGORY' : []},
@@ -99,12 +100,12 @@ namespace casacore {
   // If "" or "MAIN", the table descriptions for a Measurement Set
   // will be supplied, otherwise table should be some valid
   // MeasurementSet subtable
-  TableDesc ms_table_desc(const String & table, bool complete)
+  TableDesc ms_table_desc(const std::string & table, bool complete)
   {
-    String table_ = table;
+    std::string table_ = table;
 
     // Upper case things to be sure
-    table_.upcase();
+    ToUpperCaseInPlace(table_);
 
     if(table.empty() || table_ == "MAIN") {
       return main_ms_desc(complete);
@@ -153,7 +154,7 @@ namespace casacore {
   // If "" or "MAIN", the table descriptions for a Measurement Set
   // will be supplied, otherwise table should be some valid
   // MeasurementSet subtable
-  Record complete_ms_desc(const String & table)
+  Record complete_ms_desc(const std::string & table)
   {
     return TableProxy::getTableDesc(ms_table_desc(table, true), true);
   }
@@ -162,7 +163,7 @@ namespace casacore {
   // If "" or "MAIN", the table descriptions for a Measurement Set
   // will be supplied, otherwise table should be some valid
   // MeasurementSet subtable
-  Record required_ms_desc(const String & table)
+  Record required_ms_desc(const std::string & table)
   {
     return TableProxy::getTableDesc(ms_table_desc(table, false), true);
   }
@@ -174,8 +175,8 @@ namespace casacore {
     TableDesc result = required_td;
 
     // Overwrite required columns with user columns
-    for(uInt i=0; i < user_td.ncolumn(); ++i) {
-      const String & name = user_td[i].name();
+    for(unsigned int i=0; i < user_td.ncolumn(); ++i) {
+      const std::string & name = user_td[i].name();
 
       // Remove if present in required
       if(result.isColumn(name)) {
@@ -189,20 +190,20 @@ namespace casacore {
     // Overwrite required hypercolumns with user hypercolumns
     // In practice this shouldn't be necessary as requiredTableDesc
     // doesn't define hypercolumns by default...
-    Vector<String> user_hc = user_td.hypercolumnNames();
+    Vector<std::string> user_hc = user_td.hypercolumnNames();
 
-    for(uInt i=0; i < user_hc.size(); ++i) {
+    for(size_t i=0; i < user_hc.size(); ++i) {
       // Remove if hypercolumn is present
       if(result.isHypercolumn(user_hc[i])) {
         result.removeHypercolumnDesc(user_hc[i]);
       }
 
-      Vector<String> dataColumnNames;
-      Vector<String> coordColumnNames;
-      Vector<String> idColumnNames;
+      Vector<std::string> dataColumnNames;
+      Vector<std::string> coordColumnNames;
+      Vector<std::string> idColumnNames;
 
       // Get the user hypercolumn
-      uInt ndims = user_td.hypercolumnDesc(user_hc[i],
+      unsigned int ndims = user_td.hypercolumnDesc(user_hc[i],
           dataColumnNames, coordColumnNames, idColumnNames);
       // Place it in result
       result.defineHypercolumn(user_hc[i], ndims,
@@ -216,12 +217,12 @@ namespace casacore {
     return result;
   }
 
-  SetupNewTable default_ms_factory(const String & name,
-                                  const String & subtable,
+  SetupNewTable default_ms_factory(const std::string & name,
+                                  const std::string & subtable,
                                   const Record & table_desc,
                                   const Record & dminfo)
   {
-    String msg;
+    std::string msg;
     TableDesc user_td;
 
     // Create Table Description object from extra user table description
@@ -243,13 +244,13 @@ namespace casacore {
     return setup;
   }
 
-  TableProxy default_ms_subtable(const String & subtable,
-                                String name,
+  TableProxy default_ms_subtable(const std::string & subtable,
+                                std::string name,
                                 const Record & table_desc,
                                 const Record & dminfo)
   {
-    String table_ = subtable;
-    table_.upcase();
+    std::string table_ = subtable;
+    ToUpperCaseInPlace(table_);
 
     if(name.empty() || name == "MAIN") {
       name = "MeasurementSet.ms";
@@ -299,7 +300,7 @@ namespace casacore {
     throw TableError("Unknown table type: " + table_);
   }
 
-  TableProxy default_ms(const String & name,
+  TableProxy default_ms(const std::string & name,
                         const Record & table_desc,
                         const Record & dminfo)
   {
