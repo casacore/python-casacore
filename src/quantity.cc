@@ -63,7 +63,7 @@ namespace casacore {
     return mvt.string(MVTime::giveMe(fmt), prec);
   }
 
-  std::string printAngle(const Quantity& q, const std::string& fmt, unsigned prec) {
+  std::string printAngle(const Quantity& q, const std::string& fmt, unsigned int prec) {
     MVAngle mva(q);
     if (fmt.empty()) {
       return mva.string(prec);
@@ -71,7 +71,7 @@ namespace casacore {
     return mva.string(MVAngle::giveMe(fmt), prec);
   }
 
-  std::string printQuantum(const Quantity& q,  const std::string& fmt="", unsigned prec=0) {
+  std::string printQuantum(const Quantity& q,  const std::string& fmt="", unsigned int prec=0) {
     if (q.get().getFullUnit() == Unit("s")) {
       return printTime(q, fmt, prec);
     } else if (q.get().getFullUnit() == Unit("rad")) {

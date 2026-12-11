@@ -175,7 +175,7 @@ namespace casacore {
     TableDesc result = required_td;
 
     // Overwrite required columns with user columns
-    for(unsigned i=0; i < user_td.ncolumn(); ++i) {
+    for(unsigned int i=0; i < user_td.ncolumn(); ++i) {
       const std::string & name = user_td[i].name();
 
       // Remove if present in required
@@ -203,7 +203,7 @@ namespace casacore {
       Vector<std::string> idColumnNames;
 
       // Get the user hypercolumn
-      unsigned ndims = user_td.hypercolumnDesc(user_hc[i],
+      unsigned int ndims = user_td.hypercolumnDesc(user_hc[i],
           dataColumnNames, coordColumnNames, idColumnNames);
       // Place it in result
       result.defineHypercolumn(user_hc[i], ndims,

@@ -49,7 +49,7 @@ namespace casacore { namespace python {
   struct TConvert
   {
     TConvert() {}
-    bool  testbool (bool in)
+int     bool  testbool (bool in)
       {cout << "bool " << in << endl; return in;}
     int testint (int in)
       {cout << "Int " << in << endl; return in;}
@@ -85,8 +85,8 @@ namespace casacore { namespace python {
       {cout << "vecbool " << in << endl; return in;}
     std::vector<unsigned> teststdvecuint (const std::vector<unsigned>& in)
       {cout << "vecuInt " << in << endl; return in;}
-    std::vector<std::vector<unsigned> > teststdvecvecuint
-    (const std::vector<std::vector<unsigned> >& in)
+    std::vector<std::vector<unsigned int> > teststdvecvecuint
+    (const std::vector<std::vector<unsigned int> >& in)
       {cout << "vecvecuInt " << in << endl; return in;}
     std::vector<ValueHolder> teststdvecvh (const std::vector<ValueHolder>& in)
       {cout << "vecvh " << in.size() << endl; return in;}
@@ -136,8 +136,8 @@ BOOST_PYTHON_MODULE(_tConvert)
   casacore::python::register_convert_casa_valueholder();
   casacore::python::register_convert_casa_record();
   casacore::python::register_convert_std_vector<bool>();
-  casacore::python::register_convert_std_vector<unsigned>();
-  casacore::python::register_convert_std_vector<std::vector<unsigned> >();
+  casacore::python::register_convert_std_vector<unsigned int>();
+  casacore::python::register_convert_std_vector<std::vector<unsigned int> >();
   casacore::python::register_convert_std_vector<casacore::ValueHolder>();
 
   // Execute the test.
