@@ -49,44 +49,44 @@ namespace casacore { namespace python {
   struct TConvert
   {
     TConvert() {}
-    Bool  testbool (Bool in)
+    bool  testbool (bool in)
       {cout << "bool " << in << endl; return in;}
-    Int testint (Int in)
+    int testint (int in)
       {cout << "Int " << in << endl; return in;}
-    Int64 testint64 (Int64 in)
+    int64_t testint64 (int64_t in)
       {cout << "Int64 " << in << endl; return in;}
-    Int testssize (::ssize_t in)
+    int testssize (::ssize_t in)
       {cout << "ssize " << in << endl; return in;}
-    Float testfloat (Float in)
+    float testfloat (float in)
       {cout << "Float " << in << endl; return in;}
-    Double testdouble (Double in)
+    double testdouble (double in)
       {cout << "Double " << in << endl; return in;}
-    Complex testcomplex (const Complex& in)
+    std::complex<float> testcomplex (const std::complex<float>& in)
       {cout << "Complex " << in << endl; return in;}
-    DComplex testdcomplex (const DComplex& in)
+    std::complex<double> testdcomplex (const std::complex<double>& in)
       {cout << "DComplex " << in << endl; return in;}
-    String teststring (const String& in)
-      {cout << "String " << in << endl; String out=in; return out;}
-    String testunicode (const String& in)
-      {cout << "Unicode " << in << endl; String out=in; return out;}
+    std::string teststring (const std::string& in)
+      {cout << "String " << in << endl; std::string out=in; return out;}
+    std::string testunicode (const std::string& in)
+      {cout << "Unicode " << in << endl; std::string out=in; return out;}
     Record testrecord (const Record& in)
       {cout << "Record "; in.print(cout); cout << endl; return in;}
     ValueHolder testvh (const ValueHolder& in)
       {cout << "VH " << in.dataType() << endl; return in;}
-    Vector<Bool> testvecbool (const Vector<Bool>& in)
+    Vector<bool> testvecbool (const Vector<bool>& in)
       {cout << "VecBool " << in << endl; return in;}
-    Vector<Int> testvecint (const Vector<int>& in)
+    Vector<int> testvecint (const Vector<int>& in)
       {cout << "VecInt " << in << endl; return in;}
     Vector<DComplex> testveccomplex (const Vector<DComplex>& in)
       {cout << "VecComplex " << in << endl; return in;}
-    Vector<String> testvecstr (const Vector<String>& in)
+    Vector<std::string> testvecstr (const Vector<std::string>& in)
       {cout << "VecStr " << in << endl; return in;}
     std::vector<bool> teststdvecbool (const std::vector<bool>& in)
       {cout << "vecbool " << in << endl; return in;}
-    std::vector<uInt> teststdvecuint (const std::vector<uInt>& in)
+    std::vector<unsigned> teststdvecuint (const std::vector<unsigned>& in)
       {cout << "vecuInt " << in << endl; return in;}
-    std::vector<std::vector<uInt> > teststdvecvecuint
-    (const std::vector<std::vector<uInt> >& in)
+    std::vector<std::vector<unsigned> > teststdvecvecuint
+    (const std::vector<std::vector<unsigned> >& in)
       {cout << "vecvecuInt " << in << endl; return in;}
     std::vector<ValueHolder> teststdvecvh (const std::vector<ValueHolder>& in)
       {cout << "vecvh " << in.size() << endl; return in;}
@@ -136,8 +136,8 @@ BOOST_PYTHON_MODULE(_tConvert)
   casacore::python::register_convert_casa_valueholder();
   casacore::python::register_convert_casa_record();
   casacore::python::register_convert_std_vector<bool>();
-  casacore::python::register_convert_std_vector<casacore::uInt>();
-  casacore::python::register_convert_std_vector<std::vector<casacore::uInt> >();
+  casacore::python::register_convert_std_vector<unsigned>();
+  casacore::python::register_convert_std_vector<std::vector<unsigned> >();
   casacore::python::register_convert_std_vector<casacore::ValueHolder>();
 
   // Execute the test.

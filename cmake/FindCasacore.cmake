@@ -113,11 +113,13 @@ endmacro(casacore_find_library _name)
 #   Usage: casacore_find_package(name [REQUIRED])
 #
 macro(casacore_find_package _name)
-  set(_arg_list ${ARGN})
-  if(NOT Casacore_FIND_REQUIRED OR CASACORE_MAKE_REQUIRED_EXTERNALS_OPTIONAL)
-    list(REMOVE_ITEM _arg_list "REQUIRED")
+  if("${ARGN}" MATCHES "^REQUIRED$" AND
+      Casacore_FIND_REQUIRED AND
+      NOT CASACORE_MAKE_REQUIRED_EXTERNALS_OPTIONAL)
+    find_package(${_name} REQUIRED)
+  else()
+    find_package(${_name})
   endif()
-  find_package(${_name} ${_arg_list})
   if(${_name}_FOUND)
     list(APPEND CASACORE_INCLUDE_DIRS ${${_name}_INCLUDE_DIRS})
     list(APPEND CASACORE_LIBRARIES ${${_name}_LIBRARIES})
@@ -155,7 +157,7 @@ set(Casacore_measures_DEPENDENCIES      tables casa)
 set(Casacore_mirlib_DEPENDENCIES)
 set(Casacore_ms_DEPENDENCIES            measures scimath tables casa)
 set(Casacore_msfits_DEPENDENCIES        ms fits measures tables casa)
-set(Casacore_python3_DEPENDENCIES       casa)
+set(Casacore_python_DEPENDENCIES        casa)
 set(Casacore_scimath_DEPENDENCIES       scimath_f casa)
 set(Casacore_scimath_f_DEPENDENCIES)
 set(Casacore_tables_DEPENDENCIES        casa)
@@ -242,25 +244,6 @@ if(CASACORE_FOUND)
   set(HAVE_AIPSPP TRUE CACHE INTERNAL "Define if AIPS++/Casacore is installed")
 endif(CASACORE_FOUND)
 
-# Check version requirements
-file(WRITE ${CMAKE_BINARY_DIR}/casacore_version.cpp "#include <iostream>\n#include <casacore/casa/version.h>\nint main(int argc,char *argv[]) { std::cout << CASACORE_VERSION; return 0; }\n")
-try_run(CASACORE_VERSION_RUN_RESULT CASACORE_VERSION_COMPILE_RESULT ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/casacore_version.cpp
-  RUN_OUTPUT_VARIABLE CASACORE_VERSION
-  COMPILE_DEFINITIONS "-I${CASACORE_INCLUDE_DIR}" )
-if (CASACORE_FOUND AND CASACORE_VERSION)
-    if (Casacore_FIND_VERSION)
-        if (Casacore_FIND_VERSION_EXACT)
-            if (NOT CASACORE_VERSION VERSION_EQUAL Casacore_FIND_VERSION)
-                message(FATAL_ERROR "Found Casacore version ${CASACORE_VERSION}, but EXACT version ${Casacore_FIND_VERSION} is required.")
-            endif()
-        else()
-            if (CASACORE_VERSION VERSION_LESS Casacore_FIND_VERSION)
-                message(FATAL_ERROR "Found Casacore version ${CASACORE_VERSION}, but at least version ${Casacore_FIND_VERSION} is required.")
-            endif()
-        endif()
-    endif()
-endif()
-
 # Compose diagnostic message if not all necessary components were found.
 if(CASACORE_MISSING_COMPONENTS)
   set(CASACORE_ERROR_MESSAGE "Casacore: the following components could not be found:\n     ${CASACORE_MISSING_COMPONENTS}")
@@ -268,6 +251,10 @@ endif(CASACORE_MISSING_COMPONENTS)
 
 # Print diagnostics.
 if(CASACORE_FOUND)
+  file(WRITE ${CMAKE_BINARY_DIR}/casacore_version.cpp "#include <iostream>\n#include <casacore/casa/version.h>\nint main(int argc,char *argv[]) { std::cout << CASACORE_VERSION; return 0; }\n")
+  try_run(CASACORE_VERSION_RUN_RESULT CASACORE_VERSION_COMPILE_RESULT ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/casacore_version.cpp
+    RUN_OUTPUT_VARIABLE CASACORE_VERSION
+    COMPILE_DEFINITIONS "-I${CASACORE_INCLUDE_DIR}" )
   if(NOT Casacore_FIND_QUIETLY)
     message(STATUS "Found Casacore (version ${CASACORE_VERSION}) with the following components:")
     foreach(_comp ${_find_components})

@@ -1,4 +1,4 @@
-//# quantity.cc: python module for Quantum<Vector<Double> > objects.
+//# quantity.cc: python module for Quantum<Vector<double> > objects.
 //# Copyright (C) 2007
 //# Australia Telescope National Facility, AUSTRALIA
 //#
@@ -34,7 +34,6 @@
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/sstream.h>
-#include <casacore/casa/BasicSL/String.h>
 
 #include <boost/python.hpp>
 #include <boost/python/args.hpp>
@@ -46,9 +45,9 @@ using namespace boost::python;
 namespace casacore {
   namespace python {
 
-  Quantity fromString(const String& str) {
+  Quantity fromString(const std::string& str) {
     QuantumHolder qh;
-    String err;
+    std::string err;
     if ( !qh.fromString(err, str) ) {
       throw(AipsError(err));
     }
@@ -56,7 +55,7 @@ namespace casacore {
   }
    
 
-  String printTime(const Quantity& q, const String& fmt, uInt prec) {
+  std::string printTime(const Quantity& q, const std::string& fmt, unsigned prec) {
     MVTime mvt(q);
     if (fmt.empty()) {
       return mvt.string(prec);
@@ -64,7 +63,7 @@ namespace casacore {
     return mvt.string(MVTime::giveMe(fmt), prec);
   }
 
-  String printAngle(const Quantity& q, const String& fmt, uInt prec) {
+  std::string printAngle(const Quantity& q, const std::string& fmt, unsigned prec) {
     MVAngle mva(q);
     if (fmt.empty()) {
       return mva.string(prec);
@@ -72,7 +71,7 @@ namespace casacore {
     return mva.string(MVAngle::giveMe(fmt), prec);
   }
 
-  String printQuantum(const Quantity& q,  const String& fmt="", uInt prec=0) {
+  std::string printQuantum(const Quantity& q,  const std::string& fmt="", unsigned prec=0) {
     if (q.get().getFullUnit() == Unit("s")) {
       return printTime(q, fmt, prec);
     } else if (q.get().getFullUnit() == Unit("rad")) {
@@ -80,25 +79,25 @@ namespace casacore {
     }
     ostringstream oss;
     q.print(oss);
-    return String(oss);
+    return oss.str();
   }
   // Introduce the overloaded PrintQuantum function
   BOOST_PYTHON_FUNCTION_OVERLOADS(printQuantumOVL, printQuantum, 1, 3)
 
   // these functions take Unit as argument, enable outside access through
   // strings
-  Quantity getWithUnit(const Quantity& q, const String& u)  {
+  Quantity getWithUnit(const Quantity& q, const std::string& u)  {
     Unit unit(u);
     return q.get(unit);
   }
-  Double getValueWithUnit(const Quantity& q, const String& u)  {
+  double getValueWithUnit(const Quantity& q, const std::string& u)  {
     Unit unit(u);
     return q.getValue(unit);
   }
 
   Quantity fromRecord(const Record& rec) {
     QuantumHolder qh;
-    String err;
+    std::string err;
     if ( !qh.fromRecord(err, rec) ) {
       throw(AipsError(err));
     }
@@ -111,7 +110,7 @@ namespace casacore {
 
   Record toRecord(const Quantity& q) {
     QuantumHolder qh(q);
-    String err;
+    std::string err;
     Record rec;
     if ( !qh.toRecord(err, rec) ) {
       throw(AipsError(err));
@@ -137,15 +136,15 @@ namespace casacore {
     }    
   }
     
-    Double toUnixTime(const Quantity& q) {
+    double toUnixTime(const Quantity& q) {
       // MJD = JD - 2400000.5
       // unix = (JD - 2440587.5) * 86400.0
-      const Double mjdsecToUnixsec = (2400000.5 - 2440587.5) * 86400.0;
+      const double mjdsecToUnixsec = (2400000.5 - 2440587.5) * 86400.0;
       Quantity qt = toTime(q);
       return qt.get().getValue() + mjdsecToUnixsec;
     }
 
-    Quantity norm(const Quantity& self, Double a) {
+    Quantity norm(const Quantity& self, double a) {
       return Quantity(MVAngle(self)(a).degree(), "deg");
     }
 
@@ -157,11 +156,11 @@ namespace casacore { namespace python {
     class_<Quantity> ("Quantity")
       .def (init< >())
       .def (init< const Quantity& > ())
-      .def (init< Double, const String& >())
+      .def (init< double, const std::string& >())
       .def ("__repr__", &printQuantum, (boost::python::arg("self"),
 					boost::python::arg("fmt")="",
 					boost::python::arg("precision")=0))
-      .def ("get_value", (const Double& ( Quantity::* )( ) const)(&Quantity::getValue),
+      .def ("get_value", (const double& ( Quantity::* )( ) const)(&Quantity::getValue),
 	    return_value_policy < copy_const_reference> ()
 	    )
       .def ("get_value", &getValueWithUnit)
@@ -185,45 +184,45 @@ namespace casacore { namespace python {
       .def (-self)
       .def (self - self)
       .def (self -= self)
-      .def (self -= Double())
-      .def (self - Double() )
-      .def (Double() - self)
+      .def (self -= double())
+      .def (self - double() )
+      .def (double() - self)
       .def (+self)
       .def (self + self)
       .def (self += self)
-      .def (self += Double())
-      .def (self + Double() )
-      .def (Double() + self)
+      .def (self += double())
+      .def (self + double() )
+      .def (double() + self)
       .def (self * self)
       .def (self *= self)
-      .def (self *= Double())
-      .def (self * Double() )
-      .def (Double() * self)
+      .def (self *= double())
+      .def (self * double() )
+      .def (double() * self)
       .def (self / self)
       .def (self /= self)
-      .def (self /= Double())
-      .def (self / Double() )
-      .def (Double() / self)
+      .def (self /= double())
+      .def (self / double() )
+      .def (double() / self)
       .def (self == self)
-      .def (self == Double())
-      .def (Double() == self)
+      .def (self == double())
+      .def (double() == self)
       .def (self != self)
-      .def (self != Double())
-      .def (Double() != self)
+      .def (self != double())
+      .def (double() != self)
 
       .def (self < self)
-      .def (self < Double())
-      .def (Double() < self)
+      .def (self < double())
+      .def (double() < self)
       .def (self <= self)
-      .def (self <= Double())
-      .def (Double() <= self)
+      .def (self <= double())
+      .def (double() <= self)
 
       .def (self > self)
-      .def (self > Double())
-      .def (Double() > self)
+      .def (self > double())
+      .def (double() > self)
       .def (self >= self)
-      .def (self >= Double())
-      .def (Double() >= self)     
+      .def (self >= double())
+      .def (double() >= self)
       .def ("formatted", &printQuantum, printQuantumOVL((boost::python::arg("q"),
                                                          boost::python::arg("fmt")="",
 							 boost::python::arg("precision")=0)))

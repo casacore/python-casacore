@@ -43,17 +43,17 @@ namespace casacore { namespace python {
             // 1 arg: copy constructor
       .def (init<ImageProxy>())
 	    // 2 arg: concat from image names
-      .def (init<Vector<String>, Int>())
+      .def (init<Vector<std::string>, int>())
             // 3 arg: open image or image expression
-      .def (init<String, String, std::vector<ImageProxy> >())
+      .def (init<std::string, std::string, std::vector<ImageProxy> >())
 	    // 4 arg: concat from images objects
-      .def (init<std::vector<ImageProxy>, Int, Int, Int>())
+      .def (init<std::vector<ImageProxy>, int, int, int>())
             // 8 arg: create image from array
-      .def (init<ValueHolder, ValueHolder, Record, String, Bool, Bool,
-            String, IPosition>())
+      .def (init<ValueHolder, ValueHolder, Record, std::string, bool, bool,
+            std::string, IPosition>())
             // 9 arg: create image from shape
-      .def (init<IPosition, ValueHolder, Record, String, Bool, Bool,
-            String, IPosition, Int>())
+      .def (init<IPosition, ValueHolder, Record, std::string, bool, bool,
+            std::string, IPosition, int>())
 
       // Member functions.
       // Functions starting with un underscore are wrapped in image.py.

@@ -46,17 +46,17 @@ namespace casacore { namespace python {
 	    //  1 arg: copy constructor
       .def (init<TableProxy>())
 	    //  2 arg: table query command
-      .def (init<String, std::vector<TableProxy> >())
+      .def (init<std::string, std::vector<TableProxy> >())
 	    //  3 arg: open single table
-      .def (init<String, Record, int>())
+      .def (init<std::string, Record, int>())
 	    //  4 arg: open multiple tables as concatenation
-      .def (init<Vector<String>, Vector<String>, Record, int>())
+      .def (init<Vector<std::string>, Vector<std::string>, Record, int>())
 	    //  5 arg: concatenate open tables
-      .def (init<std::vector<TableProxy>, Vector<String>, int, int, int>())
+      .def (init<std::vector<TableProxy>, Vector<std::string>, int, int, int>())
 	    //  7 arg: create new table
-      .def (init<String, Record, String, String, int, Record, Record>())
+      .def (init<std::string, Record, std::string, std::string, int, Record, Record>())
 	    // 11 arg: read ascii
-      .def (init<String, String, String, Bool, IPosition, String, String ,int, int, Vector<String>, Vector<String> >())
+      .def (init<std::string, std::string, std::string, bool, IPosition, std::string, std::string ,int, int, Vector<std::string>, Vector<std::string> >())
 
       // Member functions
       // Functions starting with an underscore are wrapped in table.py.
