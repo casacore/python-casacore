@@ -49,7 +49,7 @@ namespace casacore { namespace python {
   struct TConvert
   {
     TConvert() {}
-int     bool  testbool (bool in)
+    bool  testbool (bool in)
       {cout << "bool " << in << endl; return in;}
     int testint (int in)
       {cout << "Int " << in << endl; return in;}
