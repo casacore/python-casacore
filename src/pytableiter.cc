@@ -39,7 +39,7 @@ namespace casacore { namespace python {
   void pytableiter()
   {
     class_<TableIterProxy> ("TableIter",
-	    init<TableProxy, Vector<String>, String, String>())
+	    init<TableProxy, Vector<std::string>, std::string, std::string>())
 
       .def ("_reset", &TableIterProxy::reset)
       .def ("_next", &TableIterProxy::next)

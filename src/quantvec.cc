@@ -34,7 +34,6 @@
 #include <casacore/casa/Containers/Record.h>
 #include <casacore/casa/Exceptions/Error.h>
 #include <casacore/casa/sstream.h>
-#include <casacore/casa/BasicSL/String.h>
 
 #include <boost/python.hpp>
 #include <boost/python/args.hpp>
@@ -44,30 +43,30 @@ using namespace boost::python;
 namespace casacore {
   namespace python {
 
-  typedef Quantum<Vector<Double> > QProxy;
-  typedef Vector<Double> VD;
+  typedef Quantum<Vector<double> > QProxy;
+  typedef Vector<double> VD;
 
     /*
-  String qpprintQuantum(const QProxy& q) {
+  std::string qpprintQuantum(const QProxy& q) {
     ostringstream oss;
     q.print(oss);
-    return String(oss);
+    return oss.str();
   }
     */
   // these functions take Unit as argument, enable outside access through
   // strings
-  QProxy qpgetWithUnit(const QProxy& q, const String& u)  {
+  QProxy qpgetWithUnit(const QProxy& q, const std::string& u)  {
     Unit unit(u);
     return q.get(unit);
   }
-  VD qpgetValueWithUnit(const QProxy& q, const String& u)  {
+  VD qpgetValueWithUnit(const QProxy& q, const std::string& u)  {
     Unit unit(u);
     return q.getValue(unit);
   }
 
   QProxy qpfromRecord(const Record& rec) {
     QuantumHolder qh;
-    String err;
+    std::string err;
     if ( !qh.fromRecord(err, rec) ) {
       throw(AipsError(err));
     }
@@ -80,7 +79,7 @@ namespace casacore {
 
   Record qptoRecord(const QProxy& q) {
     QuantumHolder qh(q);
-    String err;
+    std::string err;
     Record rec;
     if ( !qh.toRecord(err, rec) ) {
       throw(AipsError(err));
@@ -96,7 +95,7 @@ namespace casacore {
       Unit u = q.getUnit();
       Unit outu;
       VD outvals(values.nelements());
-      for (uInt i=0; i < values.nelements(); ++i) {
+      for (size_t i=0; i < values.nelements(); ++i) {
 	Quantity q0 = MVTime(Quantity(values[i], u)).get();
 	outu = q0.getUnit();
 	cout << q0 << endl;
@@ -114,7 +113,7 @@ namespace casacore {
       Unit u = q.getUnit();
       Unit outu;
       VD outvals(values.nelements());
-      for (uInt i=0; i < values.nelements(); ++i) {
+      for (size_t i=0; i < values.nelements(); ++i) {
 	Quantity q0 = MVAngle(Quantity(values[i], u)).get();
 	outu = q0.getUnit();
 	cout << q0 << endl;
@@ -126,16 +125,16 @@ namespace casacore {
   }
 
 
-    QProxy norm(const QProxy& self, Double a) {
+    QProxy norm(const QProxy& self, double a) {
       VD val = self.get().getValue();
       VD outval(val.nelements());
-      for (uInt i=0; i< val.nelements(); ++i) {
+      for (size_t i=0; i< val.nelements(); ++i) {
 	outval(i) = MVAngle(val[i])(a).degree();
       }
       return QProxy(outval, "deg");
     }
 
-  String printTime(const QProxy& q, const String& fmt) {
+  std::string printTime(const QProxy& q, const std::string& fmt) {
     ostringstream oss;
     VD val = q.get().getValue();
     size_t n = val.nelements();
@@ -153,10 +152,10 @@ namespace casacore {
       }
     }
     oss << "]";
-    return String(oss);
+    return oss.str();
   }
   
-  String printAngle(const QProxy& q, const String& fmt) {
+  std::string printAngle(const QProxy& q, const std::string& fmt) {
     ostringstream oss;
     VD val = q.get().getValue();
     size_t n = val.nelements();
@@ -174,10 +173,10 @@ namespace casacore {
       }
     }
     oss << "]";
-    return String(oss);
+    return oss.str();
   }
   
-  String qpprintQuantum(const QProxy& q,  const String& fmt) {
+  std::string qpprintQuantum(const QProxy& q,  const std::string& fmt) {
     if (q.get().getFullUnit() == Unit("s")) {
       return printTime(q, fmt);
       } else if  (q.get().getFullUnit() == Unit("rad")) {
@@ -185,7 +184,7 @@ namespace casacore {
     }
     ostringstream oss;
     q.print(oss);
-    return String(oss);
+    return oss.str();
   }
 
 }}
@@ -197,7 +196,7 @@ namespace casacore { namespace python {
     class_<QProxy> ("QuantVec")
       .def (init< >())
       .def (init< const QProxy& > ())
-      .def (init< const VD&, const String& >())
+      .def (init< const VD&, const std::string& >())
       .def ("__repr__", &qpprintQuantum, (boost::python::arg("self"),
 					boost::python::arg("fmt")=""))
       .def ("_get_value", (const VD& ( QProxy::* )( ) const)(&QProxy::getValue),

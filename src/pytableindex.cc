@@ -39,7 +39,7 @@ namespace casacore { namespace python {
   void pytableindex()
   {
     class_<TableIndexProxy> ("TableIndex",
-	    init<TableProxy, Vector<String>, Bool>())
+	    init<TableProxy, Vector<std::string>, bool>())
 
       .def ("_isunique", &TableIndexProxy::isUnique)
       .def ("_colnames", &TableIndexProxy::columnNames)
