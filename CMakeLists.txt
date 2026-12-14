@@ -11,7 +11,7 @@ find_package(
 
 # Find Casacore and its dependencies
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
-find_package(Casacore 3.8.2 REQUIRED)
+find_package(Casacore 3.9.0 REQUIRED)
 find_package(Boost REQUIRED COMPONENTS python)
 
 # If environment variable CASACORE_DATA is set, assume it points to a directory
