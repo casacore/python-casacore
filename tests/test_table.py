@@ -10,6 +10,7 @@ from casacore.tables import (makescacoldesc, makearrcoldesc, table,
                              addImagingColumns, complete_ms_desc,
                              required_ms_desc, tabledefinehypercolumn,
                              default_ms, default_ms_subtable, makedminfo)
+from casacore.tables.tablehelper import _format_cell
 import numpy as np
 import collections
 
@@ -153,6 +154,17 @@ class TestTable(unittest.TestCase):
         self.assertIn('ncol2', t.colnames())
         t.close()
         tabledelete("ttable.py_tmp.tab1")
+
+    def test_format_string_array(self):
+        """A multi-dimensional string array keeps its shape in HTML."""
+        t = table("tformat.tab",
+                  maketabdesc(makearrcoldesc("S", "", ndim=2)),
+                  nrow=1, ack=False)
+        t.putcell("S", 0, np.array([["a", "b", "c"], ["d", "e", "f"]]))
+        self.assertEqual(_format_cell(t.getcell("S", 0), {}),
+                         "[[a, b, c],\n [d, e, f]]")
+        t.close()
+        tabledelete("tformat.tab")
 
     def test_iter(self):
         """Testing tableiter."""
