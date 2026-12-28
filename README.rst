@@ -63,10 +63,12 @@ python-casacore can be built. This can be done with `Homebrew
 requirements::
 
     $ brew tap casacore/tap
+    $ brew install --HEAD casacore-data
     $ brew install --HEAD casacore
 
 * `--HEAD` builds the current development version. It is needed as long as the
-  release in the tap is older than the casacore version we need.
+  release in the tap is older than the casacore version we need. For
+  `casacore-data` it gets the latest data.
 * Do not use the option `--without-python`, because python-casacore needs the
   Python bindings of casacore (the `casa_python3` library).
 * Use the Python of Homebrew (for example in a virtual environment) to build

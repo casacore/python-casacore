@@ -23,6 +23,7 @@ jobs:
         run: |
           brew trust casacore/tap
           brew tap casacore/tap 
+          brew install --HEAD casacore-data
           brew install --HEAD casacore
 
       - name: make virtualenv
