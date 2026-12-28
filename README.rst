@@ -28,6 +28,14 @@ install python-casacore from a binary wheel run::
 
     $ pip install python-casacore
 
+The wheels contain casacore itself, including the Dysco storage manager and the
+TaQL functions for measures (``meas.xxx``) and MeasurementSets (``mscal.xxx``).
+Casacore can load other storage managers from a shared library at run time, but
+such a library has to be built against the same casacore. That is not the case
+for the casacore in the wheels, so tables using, for example, ``LofarStMan``
+cannot be opened. To use them, build python-casacore from source against the
+casacore installation that the storage manager was built with.
+
 
 Debian & Ubuntu
 ---------------
