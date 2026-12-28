@@ -230,3 +230,26 @@ class TestImage(unittest.TestCase):
 
         # TODO
         # Test AttrGroup
+
+    def test_putunit(self):
+        """Set the pixel unit of images of all data types."""
+        for dtype in ('f4', 'f8', 'c8', 'c16'):
+            name = "testunit_" + dtype
+            im = image(name, values=numpy.ones((2, 3), dtype=dtype))
+            self.assertEqual(im.unit(), '')
+            im.putunit('Jy/beam')
+            self.assertEqual(im.unit(), 'Jy/beam')
+            # Set it again to check that an existing unit is replaced.
+            im.putunit('K')
+            self.assertEqual(im.unit(), 'K')
+            self.assertRaises(RuntimeError, im.putunit, 'nosuchunit')
+            self.assertEqual(im.unit(), 'K')
+            del im
+            # The unit is persistent.
+            self.assertEqual(image(name).unit(), 'K')
+
+    def test_putunit_expr(self):
+        """The unit of an image expression cannot be set."""
+        im = image("testunit_expr", shape=[2, 3])
+        imex = image('$im + $im')
+        self.assertRaises(RuntimeError, imex.putunit, 'K')

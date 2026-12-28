@@ -25,7 +25,10 @@
 //#
 //# $Id$
 
+#include <casacore/images/Images/ImageInterface.h>
 #include <casacore/images/Images/ImageProxy.h>
+#include <casacore/casa/Exceptions/Error.h>
+#include <casacore/casa/Quanta/Unit.h>
 #include <casacore/python/Converters/PycBasicData.h>
 #include <casacore/python/Converters/PycValueHolder.h>
 #include <casacore/python/Converters/PycRecord.h>
@@ -35,6 +38,40 @@
 using namespace boost::python;
 
 namespace casacore { namespace python {
+
+  namespace {
+    // Set the unit if the image has pixel type T.
+    template <typename T>
+    bool setUnit(LatticeBase* lattice, const Unit& unit)
+    {
+      auto* image = dynamic_cast<ImageInterface<T>*>(lattice);
+      if (!image) {
+        return false;
+      }
+      if (!image->setUnits(unit)) {
+        throw AipsError("Could not set the unit of image " + image->name());
+      }
+      return true;
+    }
+
+    void putUnit(ImageProxy& image, const std::string& unitName)
+    {
+      LatticeBase* lattice = image.getLattice();
+      if (!lattice) {
+        throw AipsError("putunit: no image is opened");
+      }
+      if (!lattice->isWritable()) {
+        throw AipsError("putunit: the image is not writable");
+      }
+      // The Unit constructor throws if the unit is invalid.
+      const Unit unit(unitName);
+      if (!(setUnit<float>(lattice, unit) || setUnit<double>(lattice, unit) ||
+            setUnit<Complex>(lattice, unit) ||
+            setUnit<DComplex>(lattice, unit))) {
+        throw AipsError("putunit: the image has an unsupported data type");
+      }
+    }
+  }
 
   void pyimages()
   {
@@ -117,6 +154,8 @@ namespace casacore { namespace python {
       .def ("_imageinfo", &ImageProxy::imageInfo)
       .def ("_miscinfo", &ImageProxy::miscInfo)
       .def ("_unit", &ImageProxy::unit)
+      .def ("_putunit", &putUnit,
+            (boost::python::arg("unit")))
       .def ("_history", &ImageProxy::history)
       .def ("_tofits", &ImageProxy::toFits,
             (boost::python::arg("filename"),

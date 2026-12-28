@@ -471,6 +471,15 @@ class image(Image):
         """Get the pixel unit of the image."""
         return self._unit()
 
+    def putunit(self, unit):
+        """Set the pixel unit of the image (e.g. 'Jy/beam').
+
+        An exception is raised if the unit is invalid or if the image is
+        not writable.
+
+        """
+        self._putunit(unit)
+
     def history(self):
         """Get the image processing history."""
         return self._history()
