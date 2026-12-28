@@ -5,7 +5,8 @@ ENV CXXFLAGS="-I/usr/include/cfitsio"
 ENV LD_LIBRARY_PATH="/usr/local/lib:/opt/boost/lib:${LD_LIBRARY_PATH}"
 ADD . /src
 WORKDIR /src
-RUN /opt/python/cp312-cp312/bin/python -m venv venv && \
+# TARGET is set in the casacore image, e.g. to cp312-cp312.
+RUN /opt/python/${TARGET}/bin/python -m venv venv && \
     . venv/bin/activate && \
     pip install numpy && \
     pip install . && \
