@@ -1,5 +1,6 @@
 """Tests for tables module."""
 import pathlib
+import sys
 import unittest
 from casacore.tables import (makescacoldesc, makearrcoldesc, table,
                              maketabdesc, tableexists, tableiswritable,
@@ -55,7 +56,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(t.info()['type'], 'test')
         self.assertEqual(len(t), 0)
         print(str(t))
-        self.assertEqual(t.endianformat(), 'little')
+        self.assertEqual(t.endianformat(), sys.byteorder)
         t.close()
         tabledelete("ttable.py_tmp.tab1")
 
