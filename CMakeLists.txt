@@ -11,7 +11,31 @@ find_package(
 
 # Find Casacore and its dependencies
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
-find_package(Casacore 3.9.0 REQUIRED)
+
+# By default all modules are built. If casacore is built with only some of its
+# libraries, the modules to build can be given as a semicolon-separated list.
+set(_all_modules fitting functionals images measures quanta tables)
+set(PYTHON_CASACORE_MODULES
+    "${_all_modules}"
+    CACHE STRING "python-casacore modules to build")
+# The casacore components (libraries) needed by each module; other casacore
+# libraries they depend on are found automatically.
+set(_fitting_components scimath)
+set(_functionals_components scimath)
+set(_images_components images)
+set(_measures_components measures)
+set(_quanta_components casa)
+set(_tables_components derivedmscal meas ms tables)
+set(_components python3)
+foreach(_module ${PYTHON_CASACORE_MODULES})
+  if(NOT _module IN_LIST _all_modules)
+    message(FATAL_ERROR "Unknown module '${_module}' in "
+                        "PYTHON_CASACORE_MODULES; use: ${_all_modules}")
+  endif()
+  list(APPEND _components ${_${_module}_components})
+endforeach()
+list(REMOVE_DUPLICATES _components)
+find_package(Casacore 3.9.0 REQUIRED COMPONENTS ${_components})
 find_package(Boost REQUIRED COMPONENTS python)
 
 # If environment variable CASACORE_DATA is set, assume it points to a directory
