@@ -54,6 +54,9 @@ On ubuntu you can install these with::
     $ apt-get install casacore-dev libboost-python-dev python3-numpy \
         libcfitsio3-dev wcslib-dev python3-pip
 
+* If your distribution ships a casacore version that is not sufficiently new, you
+  have to build casacore yourself.
+
 * compile and install::
 
     $ pip install --no-binary python-casacore python-casacore

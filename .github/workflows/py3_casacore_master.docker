@@ -1,18 +1,12 @@
-FROM ubuntu:latest
-RUN apt-get update -y
-RUN DEBIAN_FRONTEND=noninteractive apt-get install -y \
-    build-essential \
-    casacore-dev \
-    git \
-    libboost-python-dev \
-    libcfitsio-dev \
-    liblapack-dev \
-    python3-dev \
-    python3-venv \
-    wcslib-dev
+# Use the casacore image that the wheels are built with too, because the
+# casacore-dev package in Ubuntu is older than the casacore version we need.
+FROM quay.io/casacore/casacore:py312_v3.9.0
+ENV CXXFLAGS="-I/usr/include/cfitsio"
+ENV LD_LIBRARY_PATH="/usr/local/lib:/opt/boost/lib:${LD_LIBRARY_PATH}"
 ADD . /src
 WORKDIR /src
-RUN python3 -m venv venv && \
+# TARGET is set in the casacore image, e.g. to cp312-cp312.
+RUN /opt/python/${TARGET}/bin/python -m venv venv && \
     . venv/bin/activate && \
     pip install numpy && \
     pip install . && \
