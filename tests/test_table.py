@@ -261,6 +261,32 @@ class TestTable(unittest.TestCase):
         t.close()
         tabledelete("ttable.py_tmp.tab1")
 
+    def test_add_large_direct_column(self):
+        """Add direct arrays not fitting in the existing storage manager."""
+        t = table("tlarge.tab", maketabdesc(makescacoldesc("coli", 0)),
+                  nrow=3, ack=False)
+        for vtype, value in (('boolean', True), ('int', 1), ('double', 1.),
+                             ('complex', 1j), ('dcomplex', 1j)):
+            name = "col" + vtype
+            t.addcols(makearrcoldesc(name, value, valuetype=vtype,
+                                     ndim=2, shape=[873, 4], options=5))
+            data = np.full((3, 873, 4), value)
+            t.putcol(name, data)
+            np.testing.assert_array_equal(t.getcol(name), data)
+        # Add a copy of a column using its description.
+        desc = t.getcoldesc("colcomplex")
+        desc["name"] = "COPY"
+        t.addcols(desc)
+        t.putcol("COPY", t.getcol("colcomplex"))
+        np.testing.assert_array_equal(t.getcol("COPY"),
+                                      t.getcol("colcomplex"))
+        # A small column is still added to the existing storage manager.
+        t.addcols(makearrcoldesc("small", 0, ndim=1, shape=[2], options=5))
+        self.assertEqual(t.getdminfo("small")["NAME"],
+                         t.getdminfo("coli")["NAME"])
+        t.close()
+        tabledelete("tlarge.tab")
+
     def test_keywords(self):
         """Do keyword handling."""
         c1 = makescacoldesc("coli", 0)

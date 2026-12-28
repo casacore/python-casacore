@@ -1211,6 +1211,10 @@ class table(Table):
           t.addcols (maketabdesc(makearrcoldesc("colarrtsm2",0., ndim=2)),
                      coldmi)
 
+        Note that the data manager in a description obtained with
+        :func:`getcoldesc` is not used. The `dminfo` argument has to be given
+        to store the new column in the same way as the existing one.
+
         """
         tdesc = desc
         # Create a tabdesc if only a coldesc is given.
@@ -1223,8 +1227,45 @@ class table(Table):
                 # Given as output of getcoldesc (with a name field added)
                 cd = pt.makecoldesc(desc['name'], desc)
                 tdesc = pt.maketabdesc(cd)
+        if not dminfo:
+            dminfo = self._dminfo_large_arrays(tdesc)
         self._addcols(tdesc, dminfo, addtoparent)
         self._makerow()
+
+    def _dminfo_large_arrays(self, tabdesc):
+        """Get the data manager info needed to add columns with large arrays.
+
+        Without data manager info casacore adds a column to the first
+        StandardStMan in the table. It cannot do that (and can even crash) if
+        a direct array does not fit in a bucket of that storage manager. In
+        that case a new StandardStMan is needed, which gets a suitable bucket
+        size. An empty dict is returned if no special handling is needed.
+
+        """
+        dminfos = self.getdminfo().values()
+        bucketsize = next((dm['SPEC']['BUCKETSIZE'] for dm in dminfos
+                           if dm['TYPE'] == 'StandardStMan'), None)
+        if bucketsize is None:
+            return {}
+        # Sizes in bits, because booleans are stored as such.
+        nbits = {'boolean': 1, 'uchar': 8, 'short': 16, 'ushort': 16,
+                 'int': 32, 'uint': 32, 'int64': 64, 'float': 32,
+                 'double': 64, 'complex': 64, 'dcomplex': 128}
+        for name, desc in tabdesc.items():
+            # Bit 0 in the option tells that an array is stored directly.
+            if (isinstance(desc, dict) and desc.get('option', 0) & 1
+                    and 'shape' in desc):
+                size = nbits.get(desc['valueType'].lower(), 0)
+                for length in desc['shape']:
+                    size *= int(length)
+                if size > 8 * bucketsize:
+                    names = [dm['NAME'] for dm in dminfos]
+                    dmname = name + '_SSM'
+                    while dmname in names:
+                        dmname += '_1'
+                    return {'TYPE': 'StandardStMan', 'NAME': dmname,
+                            'SPEC': {}}
+        return {}
 
     def renamecol(self, oldname, newname):
         """Rename a single table column.
