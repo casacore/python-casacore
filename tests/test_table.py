@@ -214,6 +214,22 @@ class TestTable(unittest.TestCase):
         t.close()
         tabledelete("ttable.py_tmp.tab1")
 
+    def test_getcolslice_chunks(self):
+        """Read a column in chunks along the first array axis."""
+        data = np.arange(2 * 10 * 4).reshape(2, 10, 4)
+        t = table("tchunk.tab", maketabdesc(makearrcoldesc("DATA", 0, ndim=2)),
+                  nrow=2, ack=False)
+        t.putcol("DATA", data)
+        nchan, npol = t.getcell("DATA", 0).shape
+        chunks = []
+        for chan in range(0, nchan, 4):
+            trc = [min(chan + 4, nchan) - 1, npol - 1]
+            chunks.append(t.getcolslice("DATA", [chan, 0], trc))
+        self.assertEqual([chunk.shape[1] for chunk in chunks], [4, 4, 2])
+        np.testing.assert_array_equal(np.concatenate(chunks, axis=1), data)
+        t.close()
+        tabledelete("tchunk.tab")
+
     def test_adddmcolumns(self):
         """Add some columns."""
         c1 = makescacoldesc("coli", 0)

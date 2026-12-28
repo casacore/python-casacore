@@ -1073,6 +1073,23 @@ class table(Table):
         It returns a numpy array where the first axis is formed by the column
         cells. The other axes are the array axes.
 
+        It can be used to read a column in chunks, both in rows and along the
+        array axes, if the entire column does not fit in memory. For example,
+        to iterate over the DATA column of a MeasurementSet reading 16
+        channels at a time (like the `chansize` parameter of the casacore
+        program `readms`)::
+
+          t = table('3c343.MS')
+          nchan, npol = t.getcell('DATA', 0).shape
+          for chan in range(0, nchan, 16):
+              # Note that trc is inclusive.
+              trc = [min(chan + 16, nchan) - 1, npol - 1]
+              data = t.getcolslice('DATA', [chan, 0], trc)
+
+        All rows must have the same shape. If not, use :func:`query` or
+        :func:`iter` to select the rows of one spectral window first (using
+        DATA_DESC_ID).
+
         """
         return self._getcolslice(columnname, blc, trc, inc,
                                  startrow, nrow, rowincr)
