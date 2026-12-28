@@ -54,8 +54,8 @@ On ubuntu you can install these with::
     $ apt-get install casacore-dev libboost-python-dev python3-numpy \
         libcfitsio3-dev wcslib-dev python3-pip
 
-* The master branch requires casacore 3.9.0 or later. If your distribution ships
-  an older version, you have to build casacore yourself.
+* If your distribution ships a casacore version that is not sufficiently new, you
+  have to build casacore yourself.
 
 On macOS there are no binary wheels yet, so casacore has to be installed before
 python-casacore can be built. This can be done with `Homebrew
