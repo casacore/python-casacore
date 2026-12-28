@@ -57,6 +57,22 @@ On ubuntu you can install these with::
 * The master branch requires casacore 3.9.0 or later. If your distribution ships
   an older version, you have to build casacore yourself.
 
+On macOS there are no binary wheels yet, so casacore has to be installed before
+python-casacore can be built. This can be done with `Homebrew
+<https://brew.sh>`_, which also installs boost-python and the other
+requirements::
+
+    $ brew tap casacore/tap
+    $ brew install --HEAD casacore
+
+* `--HEAD` builds the current development version. It is needed as long as the
+  release in the tap is older than the casacore version we need.
+* Do not use the option `--without-python`, because python-casacore needs the
+  Python bindings of casacore (the `casa_python3` library).
+* Use the Python of Homebrew (for example in a virtual environment) to build
+  python-casacore. The bindings only work with the Python version they were
+  built for, so usually not with the Python of Anaconda.
+
 * compile and install::
 
     $ pip install --no-binary python-casacore python-casacore

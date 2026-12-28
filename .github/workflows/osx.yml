@@ -23,7 +23,7 @@ jobs:
         run: |
           brew trust casacore/tap
           brew tap casacore/tap 
-          brew install casacore --with-python
+          brew install --HEAD casacore
 
       - name: make virtualenv
         run: python3 -m venv venv
