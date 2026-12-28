@@ -2,7 +2,7 @@
 # casacore-dev package in Ubuntu is older than the casacore version we need.
 FROM quay.io/casacore/casacore:py312_v3.9.0
 ENV CXXFLAGS="-I/usr/include/cfitsio"
-ENV LD_LIBRARY_PATH="/opt/boost/lib:${LD_LIBRARY_PATH}"
+ENV LD_LIBRARY_PATH="/usr/local/lib:/opt/boost/lib:${LD_LIBRARY_PATH}"
 ADD . /src
 WORKDIR /src
 RUN /opt/python/cp312-cp312/bin/python -m venv venv && \
