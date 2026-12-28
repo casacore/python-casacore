@@ -74,6 +74,8 @@ def substitute(s, objlist=(), globals={}, locals={}):
        if an environment variable is used. Note that an extra backslash
        is required in Python to escape the backslash.
        The output contains the quotes and backslashes.
+       The same holds for comments, which start with a # outside quotes and
+       end at the end of the line. Quotes in a comment have no meaning.
     3. A variable is looked up in the given local and global namespaces.
     4. If the variable `name` has a vector value, its substitution is
        enclosed in square brackets and separated by commas.
@@ -131,9 +133,15 @@ def substitute(s, objlist=(), globals={}, locals={}):
     evalstr = ''
     squote = False
     dquote = False
+    comment = False
     out = ''
     # Loop through the entire string.
     for tmp in s:
+        # A comment is copied as such until the end of the line.
+        if comment:
+            out += tmp
+            comment = tmp != '\n'
+            continue
         if backslash:
             out += tmp
             backslash = False
@@ -178,6 +186,8 @@ def substitute(s, objlist=(), globals={}, locals={}):
                         dollar = False
                 evalstr += tmp
                 continue
+            if tmp == '#':
+                comment = True
             # Set a switch if we have a dollar (outside quoted
             # and eval strings).
             if tmp == '$':

@@ -319,6 +319,16 @@ class TestTable(unittest.TestCase):
         t.close()
         tabledelete("ttable.py_tmp.tab1")
 
+    def test_taql_comment(self):
+        """A quote in a TaQL comment does not hide later variables."""
+        t = table("tcomment.tab", maketabdesc(makescacoldesc("coli", 0)),
+                  nrow=3, ack=False)
+        res = taql("select coli # don't look here\nfrom $t")
+        self.assertEqual(res.nrows(), 3)
+        res.close()
+        t.close()
+        tabledelete("tcomment.tab")
+
     def test_adddata(self):
         """Add some more data."""
         c1 = makescacoldesc("coli", 0)
