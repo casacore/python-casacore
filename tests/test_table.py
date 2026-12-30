@@ -336,6 +336,34 @@ class TestTable(unittest.TestCase):
         t.close()
         tabledelete("ttable.py_tmp.tab1")
 
+    def test_builtin_extensions(self):
+        """TaQL functions and Dysco are available without runtime loading."""
+        # These functions are in the casacore meas library.
+        res = taql("calc meas.pos('ITRF', 1m, 2m, 3m)")
+        np.testing.assert_allclose(np.ravel(res), [1, 2, 3])
+        # Dysco used to be an external storage manager.
+        spec = {'dataBitCount': 8, 'weightBitCount': 12,
+                'distribution': 'TruncatedGaussian', 'normalization': 'AF',
+                'studentTNu': 0., 'distributionTruncation': 2.5}
+        ms = default_ms("tdysco.ms")
+        ms.addcols(makearrcoldesc("DATA", 0j, valuetype='complex', ndim=2,
+                                  shape=[8, 4], options=5),
+                   {'NAME': 'DyscoData', 'TYPE': 'DyscoStMan', 'SPEC': spec})
+        self.assertEqual(ms.getdminfo("DATA")["TYPE"], 'DyscoStMan')
+        # Dysco needs at least two time slots.
+        ms.addrows(6)
+        ms.putcol("TIME", np.repeat([1., 2.], 3))
+        ms.putcol("ANTENNA1", np.array([0, 0, 1] * 2))
+        ms.putcol("ANTENNA2", np.array([1, 2, 2] * 2))
+        data = np.random.default_rng(0).normal(size=(6, 8, 4)) + 0j
+        ms.putcol("DATA", data)
+        ms.close()
+        ms = table("tdysco.ms", ack=False)
+        # The compression is lossy.
+        np.testing.assert_allclose(ms.getcol("DATA"), data, atol=0.2)
+        ms.close()
+        tabledelete("tdysco.ms")
+
     def test_tablecolumn(self):
         """Table column."""
         c1 = makescacoldesc("coli", 0)
