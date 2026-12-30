@@ -42,3 +42,15 @@ class TestUtil(unittest.TestCase):
         self.assertTrue(substitute('$(len("ab cd( de"))') == '9')
         self.assertTrue(substitute(
             ' $s1  $s2 ') == ' [1,2,3]  ["ab","cde","f","ghij"] ')
+
+    def test_substitute_comment(self):
+        """Comments are copied as such, whatever quotes they contain."""
+        a = 2
+        self.assertEqual(substitute("$a # don't\n+ $a"), "2 # don't\n+ 2")
+        self.assertEqual(substitute('$a # say "\n+ $a'), '2 # say "\n+ 2')
+        self.assertEqual(substitute("$a # $a ('x')\n$a"), "2 # $a ('x')\n2")
+        self.assertEqual(substitute("$a# last $a"), "2# last $a")
+        # A # in a string or expression does not start a comment.
+        self.assertEqual(substitute("'#' $a"), "'#' 2")
+        self.assertEqual(substitute('"#" $a'), '"#" 2')
+        self.assertEqual(substitute('$(len("#")) $a'), '1 2')
