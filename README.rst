@@ -71,6 +71,18 @@ On ubuntu you can install these with::
 
     $ CMAKE_ARGS="-DCASACORE_ROOT_DIR=/path/to/casacore" pip install .
 
+* If your casacore does not have all its libraries (because it was built with
+  the CMake option `MODULE`), you can choose which python-casacore modules to
+  build. The default is all of them. For example::
+
+    $ CMAKE_ARGS="-DPYTHON_CASACORE_MODULES=quanta;measures" pip install .
+
+  All modules need the `python3` library of casacore. Furthermore, `quanta`
+  needs `casa`; `fitting` and `functionals` need `scimath`; `measures` needs
+  `measures`; `images` needs `images`; and `tables` needs `tables`, `ms`,
+  `meas`, and `derivedmscal`. The Python code of `tables` and `measures` uses
+  `quanta`, and that of `fitting` uses `functionals`.
+
 Support
 =======
 

@@ -1,30 +1,14 @@
-python_add_library(_fitting MODULE WITH_SOABI fit.cc fitting.cc)
+set(_fitting_sources fit.cc fitting.cc)
+set(_functionals_sources functional.cc functionals.cc)
+set(_images_sources images.cc pyimages.cc)
+set(_measures_sources pymeas.cc pymeasures.cc)
+set(_quanta_sources quanta.cc quantamath.cc quantity.cc quantvec.cc)
+set(_tables_sources pytable.cc pytableindex.cc pytableiter.cc pytablerow.cc
+                    tables.cc pyms.cc)
 
-python_add_library(_functionals MODULE WITH_SOABI functional.cc functionals.cc)
-
-python_add_library(_images MODULE WITH_SOABI images.cc pyimages.cc)
-
-python_add_library(_measures MODULE WITH_SOABI pymeas.cc pymeasures.cc)
-
-python_add_library(
-  _quanta
-  MODULE
-  WITH_SOABI
-  quanta.cc
-  quantamath.cc
-  quantity.cc
-  quantvec.cc)
-
-python_add_library(
-  _tables
-  MODULE
-  WITH_SOABI
-  pytable.cc
-  pytableindex.cc
-  pytableiter.cc
-  pytablerow.cc
-  tables.cc
-  pyms.cc)
+foreach(_module ${PYTHON_CASACORE_MODULES})
+  python_add_library(_${_module} MODULE WITH_SOABI ${_${_module}_sources})
+endforeach()
 
 get_directory_property(_targets BUILDSYSTEM_TARGETS)
 foreach(_target ${_targets})
