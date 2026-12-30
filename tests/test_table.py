@@ -519,6 +519,51 @@ class TestTable(unittest.TestCase):
         # TODO
         # msconcat with concatTime=False
         # msregularize
+
+    def _make_ms(self, name, value, nchan):
+        """Create a minimal MS with 2 rows and a single spectral window."""
+        desc = maketabdesc(makearrcoldesc("DATA", 0j, ndim=2))
+        ms = default_ms(name, desc)
+        ms.addrows(2)
+        ms.putcol("DATA", np.full((2, nchan, 1), value, dtype=complex))
+        ms.putcol("DATA_DESC_ID", np.zeros(2, dtype=int))
+        ms.close()
+        with table(name + "/SPECTRAL_WINDOW", readonly=False,
+                   ack=False) as spw:
+            spw.addrows(1)
+            spw.putcell("NUM_CHAN", 0, nchan)
+        with table(name + "/DATA_DESCRIPTION", readonly=False,
+                   ack=False) as ddesc:
+            ddesc.addrows(1)
+            ddesc.putcell("SPECTRAL_WINDOW_ID", 0, 0)
+
+    def test_msconcat(self):
+        """Concatenate MSs in frequency and in time."""
+        self._make_ms("tconcat1.ms", 1, 4)
+        self._make_ms("tconcat2.ms", 2, 8)
+        names = ["tconcat1.ms", "tconcat2.ms"]
+        msconcat(names, "tconcat_freq.ms")
+        with table("tconcat_freq.ms", ack=False) as t:
+            self.assertEqual(t.nrows(), 4)
+            # The ids have to be made unique.
+            self.assertEqual(list(t.getcol("DATA_DESC_ID")), [0, 0, 1, 1])
+            np.testing.assert_array_equal(t.getcell("DATA", 0),
+                                          np.full((4, 1), 1))
+            np.testing.assert_array_equal(t.getcell("DATA", 3),
+                                          np.full((8, 1), 2))
+        with table("tconcat_freq.ms/SPECTRAL_WINDOW", ack=False) as t:
+            self.assertEqual(list(t.getcol("NUM_CHAN")), [4, 8])
+        with table("tconcat_freq.ms/DATA_DESCRIPTION", ack=False) as t:
+            self.assertEqual(list(t.getcol("SPECTRAL_WINDOW_ID")), [0, 1])
+
+        msconcat(names, "tconcat_time.ms", concatTime=True)
+        with table("tconcat_time.ms", ack=False) as t:
+            self.assertEqual(t.nrows(), 4)
+            self.assertEqual(list(t.getcol("DATA_DESC_ID")), [0, 0, 0, 0])
+        for name in ("tconcat_time.ms", "tconcat_freq.ms",
+                     "tconcat_freq.ms_CONCAT", *names):
+            tabledelete(name)
+
     def test_hypercolumn(self):
         """Test hypercolumns."""
         scd1 = makescacoldesc("col2", "aa")
