@@ -176,8 +176,7 @@ def _format_cell(val, colkeywords):
 
     # String arrays are returned as dict, undo that for printing
     if isinstance(val, dict):
-        tmpdict = numpy.array(val['array'])
-        tmpdict.reshape(val['shape'])
+        tmpdict = numpy.array(val['array']).reshape(val['shape'])
         # Leave out quotes around strings
         numpy.set_printoptions(formatter={'all': lambda x: str(x)})
         out += numpy.array2string(tmpdict, separator=', ')
