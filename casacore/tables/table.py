@@ -1632,7 +1632,12 @@ class table(Table):
                 if (len(ckeys) > 0):
                     print(column, 'keywords:', ckeys)
         if (recurse):
-            for key, value in tkeys.items():
+            for value in tkeys.values():
+                # Only keywords referencing a table have this prefix; others
+                # (e.g. MS_VERSION) can have any type.
+                if not (isinstance(value, str) and
+                        value.startswith('Table: ')):
+                    continue
                 tabname = _remove_prefix(value)
                 print('Summarizing subtable:', tabname)
                 lt = table(tabname)

@@ -1,4 +1,6 @@
 """Tests for tables module."""
+import contextlib
+import io
 import pathlib
 import unittest
 from casacore.tables import (makescacoldesc, makearrcoldesc, table,
@@ -431,6 +433,29 @@ class TestTable(unittest.TestCase):
         print(t.getsubtables())
         t.close()
         tabledelete("ttable.py_tmp.tab1")
+
+    def test_summary(self):
+        """Summary skips keywords that are not subtables."""
+        c1 = makescacoldesc("coli", 0)
+        t = table("tsummary.tab", maketabdesc(c1), ack=False)
+        # Put non-table keywords before, between, and after the subtables.
+        t.putkeyword("MS_VERSION", 2.0)
+        for name in ("SUB1", "SUB2"):
+            sub = table("tsummary.tab/" + name, maketabdesc(c1), ack=False)
+            t.putkeyword(name, sub)
+            sub.close()
+            t.putkeyword(name + "_STR", "not a table")
+            t.putkeyword(name + "_REC", {'a': 1})
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertTrue(t.summary(recurse=True))
+        lines = [line for line in out.getvalue().splitlines()
+                 if line.startswith('Summarizing subtable:')]
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].endswith('SUB1'))
+        self.assertTrue(lines[1].endswith('SUB2'))
+        t.close()
+        tabledelete("tsummary.tab")
 
     # def test_tableindex(self):
     #     """Testing table index."""
