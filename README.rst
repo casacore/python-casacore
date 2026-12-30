@@ -77,6 +77,18 @@ Support
 if you have any problems, suggestions or questions please open an issue on the
 python-casacore github issue tracker.
 
+Using python-casacore together with casatools
+=============================================
+
+Do not import python-casacore and ``casatools`` or ``casatasks`` in the same
+Python process. Both contain their own copy of the casacore libraries and these
+are usually not binary compatible. Depending on the versions and the import
+order this gives undefined symbol errors, crashes, or no visible problem at all.
+
+If you need both, run them in separate processes, preferably each in its own
+virtual environment, and exchange data through files on disk. If you only need
+to access tables in a script using casatools, you can use ``casatools.table``.
+
 Credits
 =======
 
