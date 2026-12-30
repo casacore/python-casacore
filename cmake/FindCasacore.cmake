@@ -264,6 +264,11 @@ endif()
 # Compose diagnostic message if not all necessary components were found.
 if(CASACORE_MISSING_COMPONENTS)
   set(CASACORE_ERROR_MESSAGE "Casacore: the following components could not be found:\n     ${CASACORE_MISSING_COMPONENTS}")
+  if("casa_python3" IN_LIST CASACORE_MISSING_COMPONENTS)
+    string(APPEND CASACORE_ERROR_MESSAGE
+      "\nThe casa_python3 library is only available if Casacore was built with "
+      "its Python 3 bindings (CMake option BUILD_PYTHON3=ON).")
+  endif()
 endif(CASACORE_MISSING_COMPONENTS)
 
 # Print diagnostics.

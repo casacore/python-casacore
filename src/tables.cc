@@ -26,6 +26,7 @@
 //# $Id: tables.cc,v 1.5 2006/10/17 03:37:27 gvandiep Exp $
 
 #include "tables.h"
+#include "scalar_converters.h"
 
 #include <casacore/python/Converters/PycExcp.h>
 #include <casacore/python/Converters/PycBasicData.h>
@@ -43,6 +44,7 @@ BOOST_PYTHON_MODULE(_tables)
 {
   casacore::python::register_convert_excp();
   casacore::python::register_convert_basicdata();
+  casacore::python::register_convert_ssize_scalar();
   casacore::python::register_convert_casa_valueholder();
   casacore::python::register_convert_casa_record();
   casacore::python::register_convert_std_vector<casacore::TableProxy>();

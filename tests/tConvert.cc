@@ -26,6 +26,8 @@
 //#
 //# $Id: tConvert.cc,v 1.4 2006/11/06 00:14:44 gvandiep Exp $
 
+#include "../src/scalar_converters.h"
+
 #include <casacore/casa/version.h>
 #include <casacore/python/Converters/PycExcp.h>
 #include <casacore/python/Converters/PycBasicData.h>
@@ -133,6 +135,7 @@ BOOST_PYTHON_MODULE(_tConvert)
   // Register the required converters.
   casacore::python::register_convert_excp();
   casacore::python::register_convert_basicdata();
+  casacore::python::register_convert_ssize_scalar();
   casacore::python::register_convert_casa_valueholder();
   casacore::python::register_convert_casa_record();
   casacore::python::register_convert_std_vector<bool>();

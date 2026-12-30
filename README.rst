@@ -57,6 +57,21 @@ On ubuntu you can install these with::
 * If your distribution ships a casacore version that is not sufficiently new, you
   have to build casacore yourself.
 
+On macOS there are no binary wheels yet. The requirements can be installed with
+`Homebrew <https://brew.sh>`_::
+
+    $ brew install bison boost-python3 cfitsio cmake fftw gcc gsl libdeflate \
+        numpy wcslib
+
+* Build casacore itself from source. The macOS workflow in
+  `.github/workflows/osx.yml` shows the commands. The casacore formula in the
+  Homebrew tap `casacore/tap` can be older than the version we need.
+* Build casacore with its Python bindings (the default), because python-casacore
+  needs the `casa_python3` library.
+* Use the Python of Homebrew (for example in a virtual environment) for both
+  casacore and python-casacore. The bindings only work with the Python version
+  they were built for, so usually not with the Python of Anaconda.
+
 * compile and install::
 
     $ pip install --no-binary python-casacore python-casacore

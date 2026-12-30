@@ -20,19 +20,51 @@ jobs:
           fetch-depth: 0
 
       - name: install homebrew packages
+        # The bison of macOS is too old for casacore
         run: |
-          brew trust casacore/tap
-          brew tap casacore/tap 
-          brew install casacore --with-python
+          brew install bison boost-python3 cfitsio cmake fftw gcc gsl \
+            libdeflate ninja numpy wcslib
+          echo "$(brew --prefix)/opt/bison/bin" >> "$GITHUB_PATH"
+          echo "CMAKE_PREFIX_PATH=$HOME/casacore:$(brew --prefix)" >> "$GITHUB_ENV"
+          echo "PYTHON=$(brew --prefix)/bin/python3" >> "$GITHUB_ENV"
+
+      - name: Download measures data
+        run: |
+          mkdir -p "$HOME/measures/data"
+          curl -fsSL --retry 3 https://www.astron.nl/iers/WSRT_Measures.ztar \
+            | tar xz -C "$HOME/measures/data"
+          echo "CASACORE_DATA=$HOME/measures/data" >> "$GITHUB_ENV"
+
+      - name: Build casacore
+        # Build the version that is required in CMakeLists.txt. Do not link to
+        # the Python library: its symbols come from the running interpreter.
+        run: |
+          version=$(sed -n 's/^find_package(Casacore \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          pyver=$("$PYTHON" -c 'import sys; print("%d%d" % sys.version_info[:2])')
+          git clone --depth 1 --branch "v$version" \
+            https://github.com/casacore/casacore.git "$RUNNER_TEMP/casacore"
+          cmake -S "$RUNNER_TEMP/casacore" -B "$RUNNER_TEMP/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/casacore" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-undefined,dynamic_lookup" \
+            -DPython3_EXECUTABLE="$PYTHON" \
+            -DPython3_LIBRARY="$(brew --prefix)/lib/libboost_python$pyver.dylib" \
+            -DBUILD_TESTING=OFF \
+            -DDATA_DIR="$CASACORE_DATA" \
+            -DPORTABLE=TRUE \
+            -DUSE_PCH=FALSE \
+            -DUSE_READLINE=OFF
+          cmake --build "$RUNNER_TEMP/build"
+          cmake --install "$RUNNER_TEMP/build"
 
       - name: make virtualenv
-        run: python3 -m venv venv
+        run: $PYTHON -m venv venv
 
       - name: Install Python dependencies
         run: venv/bin/pip install --upgrade pip wheel delocate pytest
 
       - name: Compile and install python-casacore
-        run: CFLAGS="-I/usr/local/include -L/usr/local/lib" venv/bin/pip install .
+        run: venv/bin/pip install .
 
       - name: Run pytest
         run: venv/bin/pytest

@@ -26,6 +26,7 @@
 //# $Id: pyimages.cc,v 1.1 2006/09/28 05:55:00 mmarquar Exp $
 
 #include "pyimages.h"
+#include "scalar_converters.h"
 
 #include <casacore/python/Converters/PycExcp.h>
 #include <casacore/python/Converters/PycBasicData.h>
@@ -43,6 +44,7 @@ BOOST_PYTHON_MODULE(_images)
   // Register the required pyrap converters.
   casacore::python::register_convert_excp();
   casacore::python::register_convert_basicdata();
+  casacore::python::register_convert_ssize_scalar();
   casacore::python::register_convert_casa_valueholder();
   casacore::python::register_convert_casa_record();
   casacore::python::register_convert_std_vector<casacore::ImageProxy>();
